@@ -1,0 +1,31 @@
+# Dataset
+*.zip
+dataset/
+license-plate-1/
+
+# Original renamed files (kept in organized folders)
+best (3).pt
+Ekran görüntüsü 2026-06-03 134708.png
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.env
+venv/
+.venv/
+
+# YOLO runs
+runs/
+
+# Output
+output.jpg
+
+# IDE
+.vscode/
+.idea/
+
+# Claude Code
+.claude/

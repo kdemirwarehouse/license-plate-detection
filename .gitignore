@@ -29,3 +29,6 @@ output.jpg
 
 # Claude Code
 .claude/
+
+# Agent guide (local only)
+AGENTS.md

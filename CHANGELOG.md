@@ -1,0 +1,32 @@
+# Changelog
+
+This project follows [Semantic Versioning](https://semver.org).
+
+## 1.0.0 - 2026-12-27
+
+The single script became the `platelens` package.
+
+### Added
+
+- Reading every plate in a photo, with country and format check
+- Video tracking that votes on the text across frames
+- `platelens` command, REST API, web interface in English and Turkish, and Docker image
+- Irreversible anonymisation and keyed pseudonyms
+- ONNX detector that runs without PyTorch
+- Tests, type checking, CodeQL, Dependabot and an accuracy check in CI
+
+### Changed
+
+- OCR moved from EasyOCR to fast-plate-ocr: 16 of 16 legible samples are read exactly, up from 4
+- Detection runs at 480 px, the training size: precision rose from 83% to 93%, recall from 85% to 90%
+- Weights shrank from 161 MB to 41 MB with identical detections
+- `python detect.py <image> [output]` still works, and now uses the new pipeline
+
+### Fixed
+
+- The documentation called the model YOLOv8. It is YOLO11m.
+- Image paths with non-English characters now work on Windows
+
+## 0.1.0 - 2026-06-06
+
+- YOLO and EasyOCR script, kept in `docs/archive/v0-easyocr`

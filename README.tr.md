@@ -59,6 +59,9 @@ for plate in PlateReader().read("araba.jpg"):
 On altı fotoğraf değişikliğin işe yaradığını gösterir, sizin kameranızdaki başarıyı göstermez. Bu
 fotoğraflar geliştirme sırasında da kullanıldı. Güvenmeden önce kendi görüntülerinizle ölçün.
 
+En çok hareket bulanıklığı zorlar: 9 piksellik bulanıklıkta 16 plakadan yalnızca 6'sı tam okunur.
+Öbür koşullar [model kartındadır](docs/MODEL_CARD.md#robustness).
+
 Bir fotoğraf, ekran kartı olmadan Intel i7-13620H işlemcide 0,1 ile 0,2 saniye sürer.
 
 ## Türk plakaları

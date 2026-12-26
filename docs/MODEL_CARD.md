@@ -34,12 +34,32 @@ To reproduce, download the dataset and run:
 python benchmarks/detection.py license-plate-1/test --size 480
 ```
 
+## Robustness
+
+The 16 legible sample photos, resized to 960 px and then made worse artificially:
+
+| Condition | Read exactly | Read wrongly | Not read |
+| --- | --- | --- | --- |
+| Unchanged | 16 | 0 | 0 |
+| Half the size | 14 | 1 | 1 |
+| A third of the size | 11 | 2 | 3 |
+| Dark (25% light) with noise | 16 | 0 | 0 |
+| Very dark (10% light) with noise | 13 | 2 | 1 |
+| Motion blur, 5 px | 13 | 0 | 3 |
+| Motion blur, 9 px | 6 | 5 | 5 |
+| Rotated 10 degrees | 14 | 1 | 1 |
+| Rotated 20 degrees | 13 | 1 | 2 |
+| JPEG quality 15 | 15 | 1 | 0 |
+
+Motion blur does the most harm, so a short exposure matters more than extra light. Run
+`python benchmarks/robustness.py` to reproduce the table.
+
 ## Known weaknesses
 
 - The training data is mostly Turkish passenger cars. Motorcycles, two-line plates and trucks have
   not been measured.
 - The dataset has two classes that both mean "plate". They are merged before results are reported.
-- Performance at night, in rain and with motion blur has not been measured.
+- Real night, rain and motion footage has not been measured. The table above only simulates it.
 
 ## OCR
 

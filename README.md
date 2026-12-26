@@ -126,6 +126,8 @@ flowchart LR
 - German plates are shown as `MSWL 525`, not `MS WL 525`. The OCR drops the gap between the district
   and the letters, and guessing it would often be wrong.
 - Plates narrower than about 50 pixels may be missed or misread.
+- Motion blur hurts most: with a 9-pixel blur, only 6 of the 16 samples are read exactly. See the
+  [robustness table](docs/MODEL_CARD.md#robustness).
 - Country is a prediction, so an unusual custom plate can be given the wrong one.
 
 ## Privacy

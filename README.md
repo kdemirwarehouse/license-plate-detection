@@ -17,7 +17,7 @@
 
 </div>
 
-PlateLens pairs a YOLO11m detector, trained on Turkish plates, with a compact OCR model that
+PlateLens pairs a YOLO11m detector, trained mostly on American plates, with a compact OCR model that
 covers more than 65 countries. It checks each reading against the country's plate format, and it
 can hide plates instead of reading them.
 
@@ -78,6 +78,10 @@ curl -F image=@car.jpg http://localhost:8000/v1/recognize
 The API has no login. Put it behind a reverse proxy with authentication before exposing it.
 
 ## Accuracy
+
+> [!WARNING]
+> The detection figures below are too optimistic. 122 of the 130 test images come from photos that
+> are also in the training set. An independent measurement is in progress.
 
 **Detection**, on the dataset's own test split (IoU 0.5, confidence 0.25):
 

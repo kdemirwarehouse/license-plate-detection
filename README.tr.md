@@ -12,7 +12,7 @@
 
 </div>
 
-PlateLens, Türk plakalarıyla eğitilmiş bir YOLO11m dedektörünü 65'ten fazla ülkeyi kapsayan küçük
+PlateLens, çoğunlukla ABD plakalarıyla eğitilmiş bir YOLO11m dedektörünü 65'ten fazla ülkeyi kapsayan küçük
 bir OCR modeliyle birleştirir. Okuduğu metni ülkenin plaka biçimine göre denetler. İsterseniz
 plakaları okumak yerine gizler.
 
@@ -41,6 +41,10 @@ for plate in PlateReader().read("araba.jpg"):
 ```
 
 ## Doğruluk
+
+> [!WARNING]
+> Aşağıdaki plaka bulma sayıları fazla iyimser. 130 test görselinin 122'si, eğitim setinde de
+> bulunan fotoğraflardan türetilmiş. Bağımsız ölçüm sürüyor.
 
 **Plaka bulma**, veri setinin kendi test bölümünde (IoU 0,5, güven eşiği 0,25):
 

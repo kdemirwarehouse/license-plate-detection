@@ -32,3 +32,11 @@ output.jpg
 
 # Agent guide (local only)
 AGENTS.md
+
+# Models, caches and local output
+*.onnx
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+outputs/

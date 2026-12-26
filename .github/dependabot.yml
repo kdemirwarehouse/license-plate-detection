@@ -29,3 +29,7 @@ updates:
       day: monday
     commit-message:
       prefix: "chore(docker)"
+    # New Python versions are adopted by hand, once ONNX Runtime ships wheels for them.
+    ignore:
+      - dependency-name: python
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]

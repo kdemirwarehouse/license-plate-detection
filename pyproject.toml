@@ -63,3 +63,7 @@ packages = ["platelens"]
 mypy_path = "src"
 ignore_missing_imports = true
 check_untyped_defs = true
+
+[[tool.mypy.overrides]]
+module = ["ultralytics.*", "torch.*"]
+follow_imports = "skip"

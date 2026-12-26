@@ -1,13 +1,10 @@
-train: /content/drive/MyDrive/YOLO/plaka/license-plate-1/train
-val: /content/drive/MyDrive/YOLO/plaka/license-plate-1/valid/images
-test: /content/drive/MyDrive/YOLO/plaka/license-plate-1/test/images
+# Download the dataset in YOLO format and unpack it next to this file as license-plate-1/
+# https://universe.roboflow.com/ev-dshfb/license-plate-w8chc/dataset/1 (CC BY 4.0)
+path: license-plate-1
+train: train/images
+val: valid/images
+test: test/images
 
+# Both classes mark a plate. The names come from the source dataset.
 nc: 2
-names: ['0', '2']
-
-roboflow:
-  workspace: ev-dshfb
-  project: license-plate-w8chc
-  version: 1
-  license: CC BY 4.0
-  url: https://universe.roboflow.com/ev-dshfb/license-plate-w8chc/dataset/1
+names: ["0", "2"]

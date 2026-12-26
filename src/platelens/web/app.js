@@ -44,7 +44,7 @@ const TEXT = {
 };
 
 const $ = (id) => document.getElementById(id);
-const state = { language: "en", file: null, result: null, status: ["idle"], request: 0 };
+const state = { language: "en", file: null, url: null, result: null, status: ["idle"], request: 0 };
 
 function setStatus(key, ...values) {
   state.status = [key, ...values];
@@ -108,8 +108,9 @@ function renderPlates() {
 }
 
 function showPhoto(blob) {
-  URL.revokeObjectURL($("photo").src);
-  $("photo").src = URL.createObjectURL(blob);
+  if (state.url) URL.revokeObjectURL(state.url);
+  state.url = URL.createObjectURL(blob);
+  $("photo").src = state.url;
 }
 
 async function send(path) {
@@ -159,7 +160,7 @@ async function hidePlates() {
     const blob = await (await send("/v1/anonymize")).blob();
     if (request !== state.request) return;
     showPhoto(blob);
-    $("save").href = $("photo").src;
+    $("save").href = state.url;
     $("save").hidden = false;
     $("hide").hidden = true;
     $("marks").replaceChildren();

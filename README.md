@@ -1,6 +1,6 @@
 # License Plate Detection
 
-YOLOv8 + EasyOCR pipeline for license plate detection and OCR. Trained on Turkish plates (1,297 images, Roboflow) — generalizes to European and US formats without fine-tuning.
+YOLO11m + EasyOCR pipeline for license plate detection and OCR. Trained on Turkish plates (1,297 images, Roboflow) — generalizes to European and US formats without fine-tuning.
 
 [![Python](https://img.shields.io/badge/Python-3.11-blue?logo=python&logoColor=white)](https://www.python.org/)
 [![YOLOv8](https://img.shields.io/badge/YOLOv8-Ultralytics-brightgreen)](https://github.com/ultralytics/ultralytics)
@@ -38,29 +38,29 @@ Output is written to `output.jpg`. Green bounding box = high OCR confidence (≥
 <table>
   <tr>
     <td align="center">
-      <img src="results/result.png" width="280"><br>
+      <img src="docs/archive/v0-easyocr/result.png" width="280"><br>
       <sub>06 DM 4084</sub>
     </td>
     <td align="center">
-      <img src="results/result7.jpg" width="280"><br>
+      <img src="docs/archive/v0-easyocr/result7.jpg" width="280"><br>
       <sub>34 KLC 617</sub>
     </td>
     <td align="center">
-      <img src="results/result9.jpg" width="280"><br>
+      <img src="docs/archive/v0-easyocr/result9.jpg" width="280"><br>
       <sub>34 LZ 7812</sub>
     </td>
   </tr>
   <tr>
     <td align="center">
-      <img src="results/result10.jpg" width="280"><br>
+      <img src="docs/archive/v0-easyocr/result10.jpg" width="280"><br>
       <sub>34 TC 1567</sub>
     </td>
     <td align="center">
-      <img src="results/result5.jpg" width="280"><br>
+      <img src="docs/archive/v0-easyocr/result5.jpg" width="280"><br>
       <sub>34 KLM 578</sub>
     </td>
     <td align="center">
-      <img src="results/result13.jpg" width="280"><br>
+      <img src="docs/archive/v0-easyocr/result13.jpg" width="280"><br>
       <sub>34 BZY 512</sub>
     </td>
   </tr>
@@ -71,29 +71,29 @@ Output is written to `output.jpg`. Green bounding box = high OCR confidence (≥
 <table>
   <tr>
     <td align="center">
-      <img src="results/result3.png" width="280"><br>
+      <img src="docs/archive/v0-easyocr/result3.png" width="280"><br>
       <sub>Netherlands — V-483-KT</sub>
     </td>
     <td align="center">
-      <img src="results/result8.jpg" width="280"><br>
+      <img src="docs/archive/v0-easyocr/result8.jpg" width="280"><br>
       <sub>Germany — B AB 4721</sub>
     </td>
     <td align="center">
-      <img src="results/result14.jpg" width="280"><br>
+      <img src="docs/archive/v0-easyocr/result14.jpg" width="280"><br>
       <sub>France — AB-562-KQ</sub>
     </td>
   </tr>
   <tr>
     <td align="center">
-      <img src="results/result2.png" width="280"><br>
+      <img src="docs/archive/v0-easyocr/result2.png" width="280"><br>
       <sub>Spain — 4821 LMF</sub>
     </td>
     <td align="center">
-      <img src="results/result15.jpg" width="280"><br>
+      <img src="docs/archive/v0-easyocr/result15.jpg" width="280"><br>
       <sub>Poland — WA 4821K</sub>
     </td>
     <td align="center">
-      <img src="results/result16.jpg" width="280"><br>
+      <img src="docs/archive/v0-easyocr/result16.jpg" width="280"><br>
       <sub>USA (New York) — T742981C</sub>
     </td>
   </tr>
@@ -131,8 +131,8 @@ Output is written to `output.jpg`. Green bounding box = high OCR confidence (≥
 
 | Parameter | Value |
 |-----------|-------|
-| Architecture | YOLOv8 |
-| Weights | `weights/best.pt` (153 MB, Git LFS) |
+| Architecture | YOLO11m |
+| Weights | `weights/best.pt` (41 MB, Git LFS) |
 | Input size | 640×640 |
 | Detection conf | 0.25 |
 | OCR conf threshold | 0.10 |
@@ -171,7 +171,7 @@ python detect.py <image_path> <output_path>
 Example:
 
 ```bash
-python detect.py images(9).jpg result_out.jpg
+python detect.py assets/samples/tr-34tc1567.jpg result_out.jpg
 ```
 
 ---
@@ -181,8 +181,8 @@ python detect.py images(9).jpg result_out.jpg
 ```
 license-plate-detection/
 ├── weights/
-│   └── best.pt          # Trained YOLOv8 weights (Git LFS)
-├── results/             # Detection output samples
+│   └── best.pt          # Trained YOLO11m weights (Git LFS)
+├── docs/archive/v0-easyocr/             # Detection output samples
 ├── images*/             # Test input images
 ├── data.yaml            # Dataset config (Colab paths — not for local use)
 ├── detect.py            # Inference pipeline
@@ -200,7 +200,7 @@ Gece çekimi + plakanın ortasındaki Alman bayrağı sembolü OCR'ı olumsuz et
 <table>
   <tr>
     <td align="center">
-      <img src="results/result4.jpg" width="420"><br>
+      <img src="docs/archive/v0-easyocr/result4.jpg" width="420"><br>
       <sub>Night + German flag symbol — OCR: <code>MM4L 525</code> | Ground truth: <code>MS WL 525</code></sub>
     </td>
   </tr>

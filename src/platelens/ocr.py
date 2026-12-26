@@ -18,6 +18,13 @@ class OcrEngine(Protocol):
         ...
 
 
+class NoOcr:
+    """Skips reading, for jobs that only need plate positions, such as anonymising."""
+
+    def read(self, plate: np.ndarray) -> OcrResult:
+        return EMPTY
+
+
 class FastPlateOcr:
     """Default engine: a compact transformer trained on plates from 65+ countries.
 

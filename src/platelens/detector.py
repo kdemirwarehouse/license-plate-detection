@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from copy import copy
 from pathlib import Path
 from typing import Protocol
 
@@ -11,6 +12,7 @@ import numpy as np
 from .models import detector_path
 from .types import BBox, Detection
 
+CONFIDENCE = 0.25
 # The model was trained at 480. Running it at 640 costs both precision and recall.
 IMAGE_SIZE = 480
 # Second try for images where the first pass finds nothing, usually because the plate is tiny.
@@ -88,7 +90,7 @@ class OnnxDetector:
         self,
         model: str | Path | None = None,
         *,
-        confidence: float = 0.25,
+        confidence: float = CONFIDENCE,
         iou: float = 0.5,
         image_size: int = IMAGE_SIZE,
         fallback_size: int | None = FALLBACK_SIZE,
@@ -104,6 +106,12 @@ class OnnxDetector:
         self._input = self._session.get_inputs()[0].name
         self.confidence, self.iou = confidence, iou
         self.image_size, self.fallback_size = image_size, fallback_size
+
+    def with_confidence(self, confidence: float) -> OnnxDetector:
+        """Same loaded model with another threshold."""
+        clone = copy(self)
+        clone.confidence = confidence
+        return clone
 
     def detect(self, image: np.ndarray) -> list[Detection]:
         found = self._detect(image, self.image_size)
@@ -126,7 +134,7 @@ class UltralyticsDetector:
         self,
         model: str | Path = "weights/best.pt",
         *,
-        confidence: float = 0.25,
+        confidence: float = CONFIDENCE,
         iou: float = 0.5,
         image_size: int = IMAGE_SIZE,
     ) -> None:
@@ -151,7 +159,7 @@ class UltralyticsDetector:
 
 
 def load_detector(
-    model: str | Path | None = None, *, confidence: float = 0.25, threads: int = 0
+    model: str | Path | None = None, *, confidence: float = CONFIDENCE, threads: int = 0
 ) -> Detector:
     """Pick the backend from the file extension."""
     path = Path(model) if model else detector_path()

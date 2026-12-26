@@ -1,0 +1,21 @@
+name: Bug or misread plate
+description: Something fails, or a plate is missed or read wrongly
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: Please hide real plates in photos you attach.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Command or code, and its output
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Output of "platelens --version", operating system and Python version
+    validations:
+      required: true

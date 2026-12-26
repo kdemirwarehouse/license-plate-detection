@@ -70,10 +70,18 @@ def main() -> None:
     parser.add_argument("--model", type=Path)
     parser.add_argument("--size", type=int, default=480)
     parser.add_argument("--threshold", type=float, default=0.25)
+    parser.add_argument("--fallback", type=int, help="second size when nothing is found")
+    parser.add_argument("--min-confidence", type=float, default=0.01)
     parser.add_argument("--threads", type=int, default=0)
     args = parser.parse_args()
 
-    detector = OnnxDetector(args.model, confidence=0.01, image_size=args.size, threads=args.threads)
+    detector = OnnxDetector(
+        args.model,
+        confidence=args.min_confidence,
+        image_size=args.size,
+        fallback_size=args.fallback,
+        threads=args.threads,
+    )
     scored: list[tuple[float, bool]] = []
     total = 0
     images = sorted((args.split / "images").iterdir())
@@ -83,7 +91,7 @@ def main() -> None:
         truth = load_labels(args.split / "labels" / f"{path.stem}.txt", width, height)
         total += len(truth)
         scored += match(detector.detect(image), truth)
-    report = {"images": len(images), "size": args.size}
+    report = {"images": len(images), "size": args.size, "fallback": args.fallback}
     print(json.dumps(report | summarize(scored, total, args.threshold)))
 
 

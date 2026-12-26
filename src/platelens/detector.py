@@ -11,9 +11,10 @@ import numpy as np
 from .models import detector_path
 from .types import BBox, Detection
 
-
 # The model was trained at 480. Running it at 640 costs both precision and recall.
 IMAGE_SIZE = 480
+# Second try for images where the first pass finds nothing, usually because the plate is tiny.
+FALLBACK_SIZE = 640
 
 
 class Detector(Protocol):
@@ -90,6 +91,7 @@ class OnnxDetector:
         confidence: float = 0.25,
         iou: float = 0.5,
         image_size: int = IMAGE_SIZE,
+        fallback_size: int | None = FALLBACK_SIZE,
         threads: int = 0,
     ) -> None:
         import onnxruntime as ort
@@ -100,11 +102,18 @@ class OnnxDetector:
             str(model or detector_path()), options, providers=ort.get_available_providers()
         )
         self._input = self._session.get_inputs()[0].name
-        self.confidence, self.iou, self.image_size = confidence, iou, image_size
+        self.confidence, self.iou = confidence, iou
+        self.image_size, self.fallback_size = image_size, fallback_size
 
     def detect(self, image: np.ndarray) -> list[Detection]:
+        found = self._detect(image, self.image_size)
+        if not found and self.fallback_size:
+            found = self._detect(image, self.fallback_size)
+        return found
+
+    def _detect(self, image: np.ndarray, size: int) -> list[Detection]:
         height, width = image.shape[:2]
-        padded, scale, left, top = letterbox(image, self.image_size)
+        padded, scale, left, top = letterbox(image, size)
         tensor = padded[..., ::-1].transpose(2, 0, 1)[None].astype(np.float32) / 255.0
         output = self._session.run(None, {self._input: tensor})[0][0]
         return decode_yolo(output, scale, left, top, width, height, self.confidence, self.iou)

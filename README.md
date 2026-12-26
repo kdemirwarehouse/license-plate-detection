@@ -1,222 +1,151 @@
-# License Plate Detection
+<div align="center">
 
-YOLO11m + EasyOCR pipeline for license plate detection and OCR. Trained on Turkish plates (1,297 images, Roboflow) — generalizes to European and US formats without fine-tuning.
+<img src="src/platelens/web/icon.svg" width="88" alt="">
 
-[![Python](https://img.shields.io/badge/Python-3.11-blue?logo=python&logoColor=white)](https://www.python.org/)
-[![YOLOv8](https://img.shields.io/badge/YOLOv8-Ultralytics-brightgreen)](https://github.com/ultralytics/ultralytics)
-[![EasyOCR](https://img.shields.io/badge/EasyOCR-Turkish-orange)](https://github.com/JaidedAI/EasyOCR)
-[![Dataset](https://img.shields.io/badge/Dataset-CC%20BY%204.0-lightgrey)](https://universe.roboflow.com/ev-dshfb/license-plate-w8chc/dataset/1)
+# PlateLens
 
----
+**Finds and reads license plates in photos and video, on an ordinary CPU.**
 
-## Pipeline
+[![CI](https://github.com/kdemirwarehouse/license-plate-detection/actions/workflows/ci.yml/badge.svg)](https://github.com/kdemirwarehouse/license-plate-detection/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/kdemirwarehouse/license-plate-detection/actions/workflows/codeql.yml/badge.svg)](https://github.com/kdemirwarehouse/license-plate-detection/actions/workflows/codeql.yml)
+![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-003399)
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-ffb400)](LICENSE)
 
-```
-Input image
-    └─ Night mode check (brightness < 80)
-    └─ YOLOv8 detection  (conf ≥ 0.25)
-         └─ Highest-confidence plate selected
-              ├─ Skew correction  (Hough lines → median angle)
-              ├─ Upscale if width < 200 px
-              ├─ Gamma correction  (γ = 1.5)
-              ├─ CLAHE + bilateral filter + unsharp mask
-              └─ EasyOCR  (beamsearch, allowlist A-Z 0-9 TR chars)
-                   └─ Post-processing
-                        ├─ Noise removal (regex clean)
-                        ├─ Format normalization (TR / DE patterns)
-                        └─ Character-position correction (O↔0, I↔1 …)
-```
+<img src="docs/media/demo.gif" width="560" alt="PlateLens scans four cars, reads each plate, then hides the last one">
 
-Output is written to `output.jpg`. Green bounding box = high OCR confidence (≥ 0.40); orange = detected but low OCR confidence.
+[Türkçe](README.tr.md)
 
----
+</div>
 
-## Results
+PlateLens pairs a YOLO11m detector, trained on Turkish plates, with a compact OCR model that
+covers more than 65 countries. It checks each reading against the country's plate format, and it
+can hide plates instead of reading them.
 
-### Turkish Plates (trained domain)
-
-<table>
-  <tr>
-    <td align="center">
-      <img src="docs/archive/v0-easyocr/result.png" width="280"><br>
-      <sub>06 DM 4084</sub>
-    </td>
-    <td align="center">
-      <img src="docs/archive/v0-easyocr/result7.jpg" width="280"><br>
-      <sub>34 KLC 617</sub>
-    </td>
-    <td align="center">
-      <img src="docs/archive/v0-easyocr/result9.jpg" width="280"><br>
-      <sub>34 LZ 7812</sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center">
-      <img src="docs/archive/v0-easyocr/result10.jpg" width="280"><br>
-      <sub>34 TC 1567</sub>
-    </td>
-    <td align="center">
-      <img src="docs/archive/v0-easyocr/result5.jpg" width="280"><br>
-      <sub>34 KLM 578</sub>
-    </td>
-    <td align="center">
-      <img src="docs/archive/v0-easyocr/result13.jpg" width="280"><br>
-      <sub>34 BZY 512</sub>
-    </td>
-  </tr>
-</table>
-
-### European & US Plates (cross-domain generalization)
-
-<table>
-  <tr>
-    <td align="center">
-      <img src="docs/archive/v0-easyocr/result3.png" width="280"><br>
-      <sub>Netherlands — V-483-KT</sub>
-    </td>
-    <td align="center">
-      <img src="docs/archive/v0-easyocr/result8.jpg" width="280"><br>
-      <sub>Germany — B AB 4721</sub>
-    </td>
-    <td align="center">
-      <img src="docs/archive/v0-easyocr/result14.jpg" width="280"><br>
-      <sub>France — AB-562-KQ</sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center">
-      <img src="docs/archive/v0-easyocr/result2.png" width="280"><br>
-      <sub>Spain — 4821 LMF</sub>
-    </td>
-    <td align="center">
-      <img src="docs/archive/v0-easyocr/result15.jpg" width="280"><br>
-      <sub>Poland — WA 4821K</sub>
-    </td>
-    <td align="center">
-      <img src="docs/archive/v0-easyocr/result16.jpg" width="280"><br>
-      <sub>USA (New York) — T742981C</sub>
-    </td>
-  </tr>
-</table>
-
----
-
-## Supported Plate Formats
-
-| Country | Example | Result |
-|---------|---------|--------|
-| Turkey | 34 KLC 617 | Trained domain |
-| Germany | B AB 4721 | Cross-domain |
-| Netherlands | V-483-KT | Cross-domain |
-| France | AB-562-KQ | Cross-domain |
-| Spain | 4821 LMF | Cross-domain |
-| Poland | WA 4821K | Cross-domain |
-| USA (New York) | T742981C | Cross-domain |
-
----
-
-## Dataset
-
-| Property | Value |
-|----------|-------|
-| Source | [Roboflow Universe — license-plate-w8chc](https://universe.roboflow.com/ev-dshfb/license-plate-w8chc/dataset/1) |
-| License | CC BY 4.0 |
-| Images | 1,297 |
-| Format | YOLOv8 (640×640) |
-| Classes | 2 (plate region) |
-
----
-
-## Model
-
-| Parameter | Value |
-|-----------|-------|
-| Architecture | YOLO11m |
-| Weights | `weights/best.pt` (41 MB, Git LFS) |
-| Input size | 640×640 |
-| Detection conf | 0.25 |
-| OCR conf threshold | 0.10 |
-
-Model weights are stored with Git LFS. If `weights/best.pt` appears as a pointer file, run:
+## Quick start
 
 ```bash
-git lfs pull
+pip install "platelens[api] @ git+https://github.com/kdemirwarehouse/license-plate-detection"
+platelens read car.jpg
 ```
 
----
+```text
+34 KLC 617   TR   100%  car.jpg
+```
 
-## Installation
+The first run downloads the models (84 MB) and verifies the detector's checksum. PyTorch is not
+needed.
+
+| Task | Command |
+| --- | --- |
+| Save annotated copies of a folder | `platelens read photos/ -o out/` |
+| Get JSON or CSV | `platelens read photos/ --format json` |
+| Read a video, analysing every third frame | `platelens read traffic.mp4 --every 3 -o out/` |
+| Hide every plate | `platelens anonymize photos/ -o hidden/` |
+| Start the web interface and API | `platelens serve` |
+
+## Python
+
+```python
+from platelens import PlateReader
+
+reader = PlateReader()
+for plate in reader.read("car.jpg"):
+    print(plate.display, plate.country, plate.ocr_confidence, plate.bbox)
+```
+
+The detector and the OCR engine are both replaceable. Pass any object with a `detect(image)` or
+`read(plate)` method:
+
+```python
+reader = PlateReader(ocr=MyOcr())
+```
+
+## Web interface and API
+
+![The web interface showing a photo of a car and its plate, 34 KLC 617](docs/media/web.jpg)
 
 ```bash
-pip install ultralytics easyocr opencv-python
+docker build -t platelens . && docker run -p 8000:8000 platelens
+curl -F image=@car.jpg http://localhost:8000/v1/recognize
 ```
 
-> **CPU-only torch** (recommended to avoid CUDA conflicts):
-> ```bash
-> pip install torch==2.3.0+cpu torchvision==0.18.0+cpu --index-url https://download.pytorch.org/whl/cpu
-> pip install "numpy<2"
-> ```
+| Endpoint | Returns |
+| --- | --- |
+| `POST /v1/recognize` | Every plate with its text, country, confidence and box |
+| `POST /v1/anonymize` | The photo with every plate made unreadable |
+| `GET /docs` | Interactive API reference |
 
-EasyOCR downloads its model files (~100 MB from HuggingFace) on first run.
+The API has no login. Put it behind a reverse proxy with authentication before exposing it.
 
----
+## Accuracy
 
-## Usage
+**Detection**, on the dataset's own test split (IoU 0.5, confidence 0.25):
 
-```bash
-python detect.py <image_path>
-python detect.py <image_path> <output_path>
+| Test images | Precision | Recall |
+| --- | --- | --- |
+| All 130 | 92.8% | 90.5% |
+| 101 with no near-duplicate in the training set | 93.3% | 89.5% |
+
+**Reading**, on the 16 sample photos with a legible plate:
+
+| Version | Plates read exactly |
+| --- | --- |
+| First version (EasyOCR) | 4 of 16 |
+| PlateLens 1.0 | 16 of 16 |
+
+Sixteen photos show that the change works, not how it will do on your cameras. They were also used
+during development. Measure on your own footage before relying on it. CI reads all of them with the
+real models on every change.
+
+One photo takes 0.1 to 0.2 seconds on an Intel i7-13620H, without a GPU. The
+[model card](docs/MODEL_CARD.md) explains how to reproduce the detection results.
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[Photo or frame] --> B[YOLO11m at 480 px]
+    B -->|nothing found| C[Retry at 640 px]
+    B --> D[Crop]
+    C --> D
+    D --> E[Plate OCR]
+    E --> F[Country format check]
+    F --> G[Text, JSON or overlay]
+    F -->|video| H[Track and vote] --> G
 ```
 
-Example:
+- **Formats:** Turkey, Germany, France, Spain, Portugal, Poland and the Netherlands are checked.
+  Plates from other countries are read, and `valid` is `null`.
+- **Turkish plates:** the province must be 01 to 81, and the number of digits must suit the number
+  of letters. Look-alikes such as `O` and `0` are corrected only when a single legal reading exists,
+  and `raw_text` keeps the original.
+- **Video:** a plate is followed across frames, and its text is decided by a vote.
 
-```bash
-python detect.py assets/samples/tr-34tc1567.jpg result_out.jpg
-```
+## Limits
 
----
+- German plates are shown as `MSWL 525`, not `MS WL 525`. The OCR drops the gap between the district
+  and the letters, and guessing it would often be wrong.
+- Plates narrower than about 50 pixels may be missed or misread.
+- Country is a prediction, so an unusual custom plate can be given the wrong one.
 
-## Project Structure
+## Privacy
 
-```
-license-plate-detection/
-├── weights/
-│   └── best.pt          # Trained YOLO11m weights (Git LFS)
-├── docs/archive/v0-easyocr/             # Detection output samples
-├── images*/             # Test input images
-├── data.yaml            # Dataset config (Colab paths — not for local use)
-├── detect.py            # Inference pipeline
-└── README.md
-```
+A plate can identify a person, so it is personal data under KVKK and GDPR. The API keeps nothing,
+and anonymising cannot be undone. See the [privacy guide](docs/PRIVACY.md) before processing
+footage of public places.
 
----
+## Contributing
 
-## Limitations
+See [CONTRIBUTING.md](CONTRIBUTING.md). Report vulnerabilities as described in
+[SECURITY.md](SECURITY.md).
 
-**Embedded symbols on European plates**
+## Credits and license
 
-Gece çekimi + plakanın ortasındaki Alman bayrağı sembolü OCR'ı olumsuz etkiledi. YOLO plakayı tespit etti (conf: 0.47), EasyOCR `MM4L 525` okudu. Doğrusu `MS WL 525`. Sembol gürültü olarak algılandı ve bitişik karakterleri bozdu.
+Released under [AGPL-3.0](LICENSE), which the Ultralytics-trained detector requires. If you offer a
+modified version over a network, you must publish its source.
 
-<table>
-  <tr>
-    <td align="center">
-      <img src="docs/archive/v0-easyocr/result4.jpg" width="420"><br>
-      <sub>Night + German flag symbol — OCR: <code>MM4L 525</code> | Ground truth: <code>MS WL 525</code></sub>
-    </td>
-  </tr>
-</table>
-
-**Other known constraints**
-
-- EasyOCR is loaded with the Turkish (`tr`) language model; characters outside its alphabet may be misread.
-- Very small plates (width < 200 px before upscale) and extreme angles reduce OCR accuracy.
-- Multi-vehicle scenes pick only the highest-confidence detection; secondary plates are ignored.
-- `data.yaml` contains absolute Colab paths and is not usable for local training without modification.
-
----
-
-## Credits
-
-- Dataset: [Roboflow Universe — license-plate-w8chc](https://universe.roboflow.com/ev-dshfb/license-plate-w8chc/dataset/1) (CC BY 4.0)
-- Detection: [Ultralytics YOLOv8](https://github.com/ultralytics/ultralytics)
-- OCR: [EasyOCR](https://github.com/JaidedAI/EasyOCR)
+- Detector: [Ultralytics YOLO11](https://github.com/ultralytics/ultralytics) (AGPL-3.0)
+- OCR: [fast-plate-ocr](https://github.com/ankandrew/fast-plate-ocr) (MIT). The interchangeable
+  detector and OCR design follows [fast-alpr](https://github.com/ankandrew/fast-alpr).
+- Dataset: [license-plate-w8chc](https://universe.roboflow.com/ev-dshfb/license-plate-w8chc/dataset/1) (CC BY 4.0)
+- Font: [Barlow Condensed](https://github.com/jpt/barlow) (OFL 1.1)

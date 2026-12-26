@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>PlateLens</title>
+    <link rel="icon" href="/static/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/static/style.css" />
+    <script type="module" src="/static/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1 class="plate"><span class="band">TR</span><span class="number">PLATELENS</span></h1>
+      <button id="language" type="button" lang="tr">Türkçe</button>
+    </header>
+
+    <main>
+      <section class="stage" aria-labelledby="drop-title">
+        <label id="drop" class="drop">
+          <input id="file" type="file" accept="image/jpeg,image/png,image/webp,image/bmp" />
+          <span id="drop-title" class="drop-title" data-t="drop">Drop a photo of a vehicle</span>
+          <span data-t="choose">or click to choose one, up to 12 MB</span>
+        </label>
+        <figure id="view" hidden>
+          <img id="photo" alt="" />
+          <div id="marks" aria-hidden="true"></div>
+        </figure>
+      </section>
+
+      <section class="results" aria-labelledby="results-title">
+        <h2 id="results-title" data-t="results">Plates</h2>
+        <p id="status" role="status" data-t="idle">Results appear here.</p>
+        <ul id="plates"></ul>
+        <div id="actions" hidden>
+          <button id="hide" type="button" data-t="hide">Hide the plates</button>
+          <a id="save" download="anonymized.jpg" data-t="save" hidden>Download</a>
+          <button id="again" type="button" class="quiet" data-t="again">Try another photo</button>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p data-t="privacy">Photos are processed in memory and never saved.</p>
+      <a href="/docs" data-t="api">API reference</a>
+    </footer>
+  </body>
+</html>

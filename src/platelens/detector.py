@@ -83,6 +83,21 @@ def decode_yolo(
     return sorted(detections, key=lambda d: d.confidence, reverse=True)
 
 
+def merge(detections: list[Detection], min_iou: float = 0.3) -> list[Detection]:
+    """Join overlapping boxes into one box that encloses them all."""
+    merged: list[Detection] = []
+    for found in sorted(detections, key=lambda d: d.confidence, reverse=True):
+        for i, kept in enumerate(merged):
+            if kept.bbox.iou(found.bbox) >= min_iou:
+                a, b = kept.bbox, found.bbox
+                box = BBox(min(a.x1, b.x1), min(a.y1, b.y1), max(a.x2, b.x2), max(a.y2, b.y2))
+                merged[i] = Detection(box, kept.confidence)
+                break
+        else:
+            merged.append(found)
+    return merged
+
+
 class OnnxDetector:
     """YOLO detector on ONNX Runtime. Does not need PyTorch."""
 
@@ -106,14 +121,21 @@ class OnnxDetector:
         self._input = self._session.get_inputs()[0].name
         self.confidence, self.iou = confidence, iou
         self.image_size, self.fallback_size = image_size, fallback_size
+        self.always_both = False
 
-    def with_confidence(self, confidence: float) -> OnnxDetector:
-        """Same loaded model with another threshold."""
+    def thorough(self, confidence: float) -> OnnxDetector:
+        """Same loaded model, searching at both sizes and with another threshold.
+
+        Finds more plates and more false ones, which is the right trade for anonymising.
+        """
         clone = copy(self)
-        clone.confidence = confidence
+        clone.confidence, clone.always_both = confidence, True
         return clone
 
     def detect(self, image: np.ndarray) -> list[Detection]:
+        if self.always_both and self.fallback_size:
+            sizes = (self.image_size, self.fallback_size)
+            return merge([found for size in sizes for found in self._detect(image, size)])
         found = self._detect(image, self.image_size)
         if not found and self.fallback_size:
             found = self._detect(image, self.fallback_size)

@@ -55,7 +55,7 @@ def expand(sources: list[Path]) -> Iterator[Path]:
 
 
 def run_files(args: argparse.Namespace) -> int:
-    from .detector import CONFIDENCE, load_detector
+    from .detector import CONFIDENCE, OnnxDetector, load_detector
     from .ocr import NoOcr
     from .overlay import draw_plates
     from .pipeline import PlateReader
@@ -66,8 +66,11 @@ def run_files(args: argparse.Namespace) -> int:
     confidence = args.confidence
     if confidence is None:
         confidence = PRIVACY_CONFIDENCE if hide else CONFIDENCE
+    detector = load_detector(args.model, confidence=confidence, threads=args.threads)
+    if hide and isinstance(detector, OnnxDetector):
+        detector = detector.thorough(confidence)
     reader = PlateReader(
-        load_detector(args.model, confidence=confidence, threads=args.threads),
+        detector,
         NoOcr() if hide else None,
         threads=args.threads,
     )

@@ -1,8 +1,8 @@
 import numpy as np
 import pytest
 
-from platelens.detector import OnnxDetector, decode_yolo, letterbox
-from platelens.types import BBox
+from platelens.detector import OnnxDetector, decode_yolo, letterbox, merge
+from platelens.types import BBox, Detection
 
 
 def test_letterbox_pads_to_stride_and_keeps_aspect_ratio():
@@ -40,15 +40,32 @@ def test_decode_drops_weak_boxes_and_clips_to_the_image():
 
 def test_fallback_runs_only_when_nothing_is_found(image):
     detector = object.__new__(OnnxDetector)
-    detector.image_size, detector.fallback_size, detector.confidence = 480, 640, 0.25
+    detector.image_size, detector.fallback_size = 480, 640
+    detector.always_both = False
     sizes = []
     detector._detect = lambda _, size: sizes.append(size) or (["hit"] if size == 640 else [])
     assert detector.detect(image) == ["hit"]
     assert sizes == [480, 640]
 
 
-def test_with_confidence_leaves_the_original_alone():
+def test_thorough_search_joins_both_sizes_and_leaves_the_original_alone(image):
     detector = object.__new__(OnnxDetector)
-    detector.confidence = 0.25
-    assert detector.with_confidence(0.1).confidence == 0.1
-    assert detector.confidence == 0.25
+    detector.image_size, detector.fallback_size = 480, 640
+    detector.confidence, detector.always_both = 0.25, False
+    found = {
+        480: [Detection(BBox(10, 10, 50, 20), 0.9)],
+        640: [Detection(BBox(12, 9, 54, 21), 0.5), Detection(BBox(100, 10, 140, 20), 0.2)],
+    }
+    detector._detect = lambda _, size: found[size]
+    thorough = detector.thorough(0.1)
+    assert [d.bbox for d in thorough.detect(image)] == [
+        BBox(10, 9, 54, 21),
+        BBox(100, 10, 140, 20),
+    ]
+    assert thorough.confidence == 0.1
+    assert detector.detect(image) == found[480]
+
+
+def test_merge_keeps_separate_plates_apart():
+    apart = [Detection(BBox(0, 0, 10, 10), 0.9), Detection(BBox(20, 0, 30, 10), 0.8)]
+    assert merge(apart) == apart

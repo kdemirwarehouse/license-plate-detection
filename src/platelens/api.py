@@ -56,7 +56,7 @@ def create_app(reader: PlateReader | None = None) -> FastAPI:
         app.state.reader = reader or PlateReader()
         detector = app.state.reader.detector
         if isinstance(detector, OnnxDetector):
-            detector = detector.with_confidence(PRIVACY_CONFIDENCE)
+            detector = detector.thorough(PRIVACY_CONFIDENCE)
         app.state.locator = PlateReader(detector, NoOcr())
         yield
 

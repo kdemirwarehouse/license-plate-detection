@@ -66,3 +66,16 @@ jobs:
           key: models-${{ hashFiles('src/platelens/models.py', 'src/platelens/ocr.py') }}
       - run: pip install -e ".[dev]"
       - run: pytest -m models
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t platelens .
+      - name: Read a plate through the running container
+        run: |
+          docker run -d --name platelens --read-only --tmpfs /tmp -p 8000:8000 platelens
+          curl --retry 20 --retry-delay 1 --retry-all-errors -fsS http://127.0.0.1:8000/healthz
+          curl -fsS -F image=@assets/samples/tr-34klc617.png http://127.0.0.1:8000/v1/recognize | grep 34KLC617
+      - if: failure()
+        run: docker logs platelens

@@ -42,8 +42,9 @@ _TO_DIGIT = str.maketrans({"O": "0", "D": "0", "Q": "0", "I": "1", "Z": "2", "S"
 _TO_LETTER = str.maketrans({"0": "O", "1": "I", "2": "Z", "5": "S", "8": "B"})
 
 # Turkish plates: province 01-81, then letters without Q, W, X; fewer letters allow more digits.
+# Two letters with only two digits is rare but real: 44 FT 79, 34 PG 77.
 _TR = re.compile(
-    r"^(0[1-9]|[1-7]\d|8[01])(?:([A-PR-VYZ])(\d{4,5})|([A-PR-VYZ]{2})(\d{3,4})|([A-PR-VYZ]{3})(\d{2,3}))$"
+    r"^(0[1-9]|[1-7]\d|8[01])(?:([A-PR-VYZ])(\d{4,5})|([A-PR-VYZ]{2})(\d{2,4})|([A-PR-VYZ]{3})(\d{2,3}))$"
 )
 _TR_SHAPE = re.compile(r"^([0-9A-Z]{2})([0-9A-Z]{3,7})$")
 _GRAMMARS = {

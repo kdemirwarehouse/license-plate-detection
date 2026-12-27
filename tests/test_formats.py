@@ -52,3 +52,9 @@ def test_unknown_country_is_not_judged():
 
 def test_empty_text():
     assert format_plate(" - ", "TR").text == ""
+
+
+@pytest.mark.parametrize(("text", "display"), [("44FT79", "44 FT 79"), ("34PG77", "34 PG 77")])
+def test_turkish_plates_with_two_letters_and_two_digits(text, display):
+    plate = format_plate(text, "TR")
+    assert (plate.display, plate.valid) == (display, True)

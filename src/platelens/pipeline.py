@@ -35,7 +35,7 @@ class PlateReader:
         threads: int = 0,
     ) -> None:
         self.detector = detector or load_detector(threads=threads)
-        self.ocr = ocr or FastPlateOcr(threads=threads)
+        self.ocr = ocr or FastPlateOcr()
         self.min_ocr_confidence = min_ocr_confidence
         self.keep_unreadable = keep_unreadable
 

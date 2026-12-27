@@ -7,7 +7,6 @@ from typing import Any, Protocol
 import numpy as np
 
 from .formats import COUNTRY_CODES, normalize
-from .models import thread_count
 from .types import OcrResult
 
 EMPTY = OcrResult("", 0.0)
@@ -33,12 +32,14 @@ class FastPlateOcr:
     discard false detections.
     """
 
-    def __init__(self, model: str = "cct-xs-v2-global-model", *, threads: int = 0) -> None:
+    def __init__(self, model: str = "cct-xs-v2-global-model", *, threads: int = 1) -> None:
         import onnxruntime as ort
         from fast_plate_ocr import LicensePlateRecognizer
 
+        # The model is tiny, and idle OCR threads would compete with the detector: with four of
+        # them, detection took 2.6 times as long.
         options = ort.SessionOptions()
-        options.intra_op_num_threads = thread_count(threads)
+        options.intra_op_num_threads = threads
         self._model = LicensePlateRecognizer(model, sess_options=options)  # type: ignore[arg-type]
         self._rgb = self._model.config.image_color_mode == "rgb"
 

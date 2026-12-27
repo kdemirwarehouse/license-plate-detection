@@ -2,6 +2,20 @@
 
 This project follows [Semantic Versioning](https://semver.org).
 
+## 1.1.0 - 2026-12-27
+
+### Changed
+
+- The default detector is now the 8 MB YOLOv9-t from open-image-models. On the independent test it finds
+  95.9% of plates, up from 81.8%, and the download shrinks from 84 MB to 11 MB.
+- Anonymising misses 17 of 902 test plates, down from 73
+- Text is reported only when its weakest character is at least 50% certain, up from 35%
+
+### Added
+
+- `--model yolo11m` selects the previous detector
+- ONNX detectors with a fixed input size and built-in NMS are supported
+
 ## 1.0.1 - 2026-12-27
 
 ### Fixed

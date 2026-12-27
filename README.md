@@ -79,16 +79,16 @@ The API has no login. Put it behind a reverse proxy with authentication before e
 
 ## Accuracy
 
-> [!WARNING]
-> The detection figures below are too optimistic. 122 of the 130 test images come from photos that
-> are also in the training set. An independent measurement is in progress.
+**Detection**, on 882 photos from an [independent dataset](https://universe.roboflow.com/augmented-startups/vehicle-registration-plates-trudk)
+with 902 plates (IoU 0.5):
 
-**Detection**, on the dataset's own test split (IoU 0.5, confidence 0.25):
-
-| Test images | Precision | Recall |
+| Output | Precision | Recall |
 | --- | --- | --- |
-| All 130 | 92.8% | 90.5% |
-| 101 with no near-duplicate in the training set | 93.3% | 89.5% |
+| Every box | 84.9% | 81.8% |
+| Boxes with readable text, as shown by `platelens read` | 99.5% | 79.9% |
+
+In other words, what it reports is almost always a plate, and it misses about one plate in five.
+These figures cover finding plates. They do not say whether the text was read correctly.
 
 **Reading**, on the 16 sample photos with a legible plate:
 
@@ -101,8 +101,10 @@ Sixteen photos show that the change works, not how it will do on your cameras. T
 during development. Measure on your own footage before relying on it. CI reads all of them with the
 real models on every change.
 
-One photo takes 0.1 to 0.2 seconds on an Intel i7-13620H, without a GPU. The
-[model card](docs/MODEL_CARD.md) explains how to reproduce the detection results.
+One photo takes 0.1 to 0.4 seconds on an Intel i7-13620H laptop without a GPU, depending on its power
+state. The
+[model card](docs/MODEL_CARD.md) explains how to reproduce these results, and why
+the training dataset's own test split is not used.
 
 ## How it works
 
@@ -137,7 +139,8 @@ flowchart LR
 ## Privacy
 
 A plate can identify a person, so it is personal data under KVKK and GDPR. The API keeps nothing,
-and anonymising cannot be undone. See the [privacy guide](docs/PRIVACY.md) before processing
+and anonymising cannot be undone. It does miss plates: 73 of 902 in the same
+test, so check the output before publishing it. See the [privacy guide](docs/PRIVACY.md) before processing
 footage of public places.
 
 ## Contributing
@@ -153,5 +156,5 @@ modified version over a network, you must publish its source.
 - Detector: [Ultralytics YOLO11](https://github.com/ultralytics/ultralytics) (AGPL-3.0)
 - OCR: [fast-plate-ocr](https://github.com/ankandrew/fast-plate-ocr) (MIT). The interchangeable
   detector and OCR design follows [fast-alpr](https://github.com/ankandrew/fast-alpr).
-- Dataset: [license-plate-w8chc](https://universe.roboflow.com/ev-dshfb/license-plate-w8chc/dataset/1) (CC BY 4.0)
+- Training data: [license-plate-w8chc](https://universe.roboflow.com/ev-dshfb/license-plate-w8chc/dataset/1) (CC BY 4.0)
 - Font: [Barlow Condensed](https://github.com/jpt/barlow) (OFL 1.1)

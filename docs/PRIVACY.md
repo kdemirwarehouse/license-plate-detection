@@ -12,8 +12,9 @@ Whoever runs PlateLens on footage of other people's vehicles is responsible for 
 - **Runs locally.** After the models are downloaded, no data leaves the machine.
 - **Anonymises irreversibly.** Each plate is reduced to 12 colour blocks before smoothing. Copies
   carry no EXIF data, so location is removed too.
-- **Looks harder when hiding.** Anonymising uses a lower detection threshold (0.1 instead of 0.25).
-  Even so, some plates will be missed, so check the results before publishing them.
+- **Looks harder when hiding.** Anonymising searches at two sizes with a low threshold. Even so, it missed
+  73 of 902 plates in an [independent test](MODEL_CARD.md#results-on-independent-photos), so check
+  the results before publishing them.
 
 ## What is up to you
 

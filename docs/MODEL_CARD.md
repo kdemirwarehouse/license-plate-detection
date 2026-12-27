@@ -15,24 +15,34 @@ traffic counts and anonymising footage.
 
 **Not suitable for:** fines, enforcement or any decision about a person without human review.
 
-## Results on the test split
+## Results on independent photos
 
-| Input size | Precision | Recall | AP@0.5 |
-| --- | --- | --- | --- |
-| 640 px, used by the first version | 82.7% | 85.4% | 87.8% |
-| 480 px, the training size | 92.8% | 90.5% | 93.6% |
+Measured on the 882-image test split of
+[Vehicle Registration Plates](https://universe.roboflow.com/augmented-startups/vehicle-registration-plates-trudk)
+(CC BY 4.0), with 902 plates, IoU 0.5 and confidence 0.25. In a check of 200 of these images, none
+resembled a training image.
 
-Retrying at 640 px when nothing is found at 480 px does not change precision or recall here. It
-recovers two of the sample photos, where the plate is very small.
+| Setting | Precision | Recall |
+| --- | --- | --- |
+| 480 px | 86.2% | 71.8% |
+| 640 px | 84.4% | 80.0% |
+| **480 px, then 640 px if nothing is found (default)** | 84.9% | 81.8% |
+| Default, counting only boxes with readable text | 99.5% | 79.9% |
 
-29 of the 130 test images closely resemble a training image (difference hash distance of 24 or less
-out of 256). Without them, precision is 93.3% and recall is 89.5%.
-
-To reproduce, download the dataset and run:
+**Anonymising** searches at both sizes and accepts confidence from 5%. It hid at least 90% of the
+plate area for 793 plates (88%), part of it for 36, and missed 73 (8%).
 
 ```bash
-python benchmarks/detection.py license-plate-1/test --size 480
+python benchmarks/independent.py outputs/independent
+python benchmarks/detection.py outputs/independent --readable
+python benchmarks/anonymization.py outputs/independent
 ```
+
+### Why the dataset's own test split is not used
+
+It contains altered copies (rotated, noisy, combined) of the same photos as the training set. 122 of
+its 130 images share a source photo with a training image, so it mostly measures memory. The model
+scores 92.8% precision and 90.5% recall there, well above the independent result.
 
 ## Robustness
 
@@ -56,7 +66,9 @@ Motion blur does the most harm, so a short exposure matters more than extra ligh
 
 ## Known weaknesses
 
-- The training data is mostly Turkish passenger cars. Motorcycles, two-line plates and trucks have
+- The 908 training images come from only 322 source photos, mostly of American plates. More varied
+  data is the most promising way to improve recall.
+- Motorcycles, two-line plates and trucks have
   not been measured.
 - The dataset has two classes that both mean "plate". They are merged before results are reported.
 - Real night, rain and motion footage has not been measured. The table above only simulates it.

@@ -42,16 +42,16 @@ for plate in PlateReader().read("araba.jpg"):
 
 ## Doğruluk
 
-> [!WARNING]
-> Aşağıdaki plaka bulma sayıları fazla iyimser. 130 test görselinin 122'si, eğitim setinde de
-> bulunan fotoğraflardan türetilmiş. Bağımsız ölçüm sürüyor.
+**Plaka bulma**, [bağımsız bir veri setindeki](https://universe.roboflow.com/augmented-startups/vehicle-registration-plates-trudk)
+882 fotoğraf ve 902 plakada (IoU 0,5):
 
-**Plaka bulma**, veri setinin kendi test bölümünde (IoU 0,5, güven eşiği 0,25):
-
-| Test görselleri | Kesinlik | Duyarlılık |
+| Çıktı | Kesinlik | Duyarlılık |
 | --- | --- | --- |
-| Tamamı, 130 görsel | %92,8 | %90,5 |
-| Eğitim setinde benzeri olmayan 101 görsel | %93,3 | %89,5 |
+| Bütün kutular | %84,9 | %81,8 |
+| Metni okunabilen kutular (`platelens read` bunları gösterir) | %99,5 | %79,9 |
+
+Yani gösterdiği şey neredeyse her zaman bir plakadır, ama yaklaşık her beş plakadan birini kaçırır.
+Bu sayılar plakayı bulmayla ilgilidir, metnin doğru okunup okunmadığını göstermez.
 
 **Plaka okuma**, plakası okunabilen 16 örnek fotoğrafta:
 
@@ -66,7 +66,7 @@ fotoğraflar geliştirme sırasında da kullanıldı. Güvenmeden önce kendi g�
 En çok hareket bulanıklığı zorlar: 9 piksellik bulanıklıkta 16 plakadan yalnızca 6'sı tam okunur.
 Öbür koşullar [model kartındadır](docs/MODEL_CARD.md#robustness).
 
-Bir fotoğraf, ekran kartı olmadan Intel i7-13620H işlemcide 0,1 ile 0,2 saniye sürer.
+Bir fotoğraf, ekran kartı olmadan Intel i7-13620H işlemcide 0,1 ile 0,4 saniye sürer.
 
 ## Türk plakaları
 
@@ -76,7 +76,8 @@ karakterler yalnızca tek bir geçerli okuma varsa düzeltilir. İlk okuma `raw_
 ## Gizlilik ve KVKK
 
 Plaka bir kişiyi belirleyebildiği için kişisel veridir. API hiçbir görüntüyü saklamaz, gizleme
-işlemi de geri alınamaz. Kamuya açık alan görüntülerini işlemeden önce
+işlemi de geri alınamaz. Gizleme bazı plakaları kaçırır (aynı testte 902'de 73), bu yüzden
+yayımlamadan önce sonucu kontrol edin. Kamuya açık alan görüntülerini işlemeden önce
 [gizlilik rehberini](docs/PRIVACY.md) okuyun.
 
 ## Lisans

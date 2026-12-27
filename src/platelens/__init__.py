@@ -8,7 +8,7 @@ from .privacy import anonymize, pseudonym
 from .types import BBox, Detection, OcrResult, Plate
 from .video import PlateTracker, process_video
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"
 
 __all__ = [
     "BBox",

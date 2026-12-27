@@ -2,6 +2,16 @@
 
 This project follows [Semantic Versioning](https://semver.org).
 
+## 1.0.1 - 2026-12-27
+
+### Fixed
+
+- Anonymising searches at two sizes with a lower threshold, and misses far fewer plates
+- Detection is up to three times faster on CPUs that mix fast and slow cores
+- Accuracy figures now come from an independent dataset. The earlier ones used a test split that
+  shares photos with the training set.
+- The documentation said the detector was trained on Turkish plates. The data is mostly American.
+
 ## 1.0.0 - 2026-12-27
 
 The single script became the `platelens` package.
@@ -18,7 +28,7 @@ The single script became the `platelens` package.
 ### Changed
 
 - OCR moved from EasyOCR to fast-plate-ocr: 16 of 16 legible samples are read exactly, up from 4
-- Detection runs at 480 px, the training size: precision rose from 83% to 93%, recall from 85% to 90%
+- Detection runs at 480 px, the training size, and retries at 640 px when nothing is found
 - Weights shrank from 161 MB to 41 MB with identical detections
 - `python detect.py <image> [output]` still works, and now uses the new pipeline
 

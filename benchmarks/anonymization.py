@@ -20,9 +20,10 @@ from platelens.privacy import PRIVACY_CONFIDENCE, anonymize
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("split", type=Path)
+    parser.add_argument("--model", help="model name or file")
     args = parser.parse_args()
 
-    detector = OnnxDetector().thorough(PRIVACY_CONFIDENCE)
+    detector = OnnxDetector(args.model).thorough(PRIVACY_CONFIDENCE)
     covered: list[float] = []
     changed: list[float] = []
     images = sorted((args.split / "images").iterdir())

@@ -1,6 +1,6 @@
 """Detection precision, recall and AP@0.5 on a YOLO-format split.
 
-    python benchmarks/detection.py path/to/test --size 480
+    python benchmarks/detection.py path/to/test --readable
 
 The folder must hold ``images/`` and ``labels/``. Polygon labels are reduced to their boxes,
 and both dataset classes count as "plate". For a meaningful AP, pass ``--min-confidence 0.01``.
@@ -68,7 +68,7 @@ def summarize(scored: list[tuple[float, bool]], total: int, threshold: float) ->
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("split", type=Path)
-    parser.add_argument("--model", type=Path)
+    parser.add_argument("--model", help="model name or file")
     parser.add_argument("--size", type=int, default=480)
     parser.add_argument("--threshold", type=float, default=0.25)
     parser.add_argument(
@@ -78,6 +78,8 @@ def main() -> None:
     parser.add_argument(
         "--readable", action="store_true", help="count only boxes from which text was read"
     )
+    parser.add_argument("--part", type=int, default=0, help="run one of --parts slices")
+    parser.add_argument("--parts", type=int, default=1)
     parser.add_argument("--threads", type=int, default=0)
     args = parser.parse_args()
 
@@ -91,7 +93,7 @@ def main() -> None:
     reader = PlateReader(detector) if args.readable else None
     scored: list[tuple[float, bool]] = []
     total = 0
-    images = sorted((args.split / "images").iterdir())
+    images = sorted((args.split / "images").iterdir())[args.part :: args.parts]
     for path in images:
         image = read_image(path)
         height, width = image.shape[:2]
@@ -103,8 +105,8 @@ def main() -> None:
         scored += match(detections, truth)
     report = {
         "images": len(images),
-        "size": args.size,
-        "fallback": args.fallback,
+        "size": detector.image_size,
+        "fallback": detector.fallback_size,
         "readable": args.readable,
     }
     print(json.dumps(report | summarize(scored, total, args.threshold)))

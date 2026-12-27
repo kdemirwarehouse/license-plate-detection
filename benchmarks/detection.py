@@ -3,7 +3,7 @@
     python benchmarks/detection.py path/to/test --size 480
 
 The folder must hold ``images/`` and ``labels/``. Polygon labels are reduced to their boxes,
-and both dataset classes count as "plate".
+and both dataset classes count as "plate". For a meaningful AP, pass ``--min-confidence 0.01``.
 """
 
 from __future__ import annotations
@@ -16,6 +16,7 @@ import numpy as np
 
 from platelens.detector import OnnxDetector
 from platelens.imaging import read_image
+from platelens.pipeline import PlateReader
 from platelens.types import BBox
 
 
@@ -70,8 +71,13 @@ def main() -> None:
     parser.add_argument("--model", type=Path)
     parser.add_argument("--size", type=int, default=480)
     parser.add_argument("--threshold", type=float, default=0.25)
-    parser.add_argument("--fallback", type=int, help="second size when nothing is found")
-    parser.add_argument("--min-confidence", type=float, default=0.01)
+    parser.add_argument(
+        "--fallback", type=int, default=640, help="second size when nothing is found"
+    )
+    parser.add_argument("--min-confidence", type=float, default=0.25)
+    parser.add_argument(
+        "--readable", action="store_true", help="count only boxes from which text was read"
+    )
     parser.add_argument("--threads", type=int, default=0)
     args = parser.parse_args()
 
@@ -82,6 +88,7 @@ def main() -> None:
         fallback_size=args.fallback,
         threads=args.threads,
     )
+    reader = PlateReader(detector) if args.readable else None
     scored: list[tuple[float, bool]] = []
     total = 0
     images = sorted((args.split / "images").iterdir())
@@ -90,8 +97,16 @@ def main() -> None:
         height, width = image.shape[:2]
         truth = load_labels(args.split / "labels" / f"{path.stem}.txt", width, height)
         total += len(truth)
-        scored += match(detector.detect(image), truth)
-    report = {"images": len(images), "size": args.size, "fallback": args.fallback}
+        detections = detector.detect(image)
+        if reader:
+            detections = [d for d in detections if reader.read_detection(image, d).readable]
+        scored += match(detections, truth)
+    report = {
+        "images": len(images),
+        "size": args.size,
+        "fallback": args.fallback,
+        "readable": args.readable,
+    }
     print(json.dumps(report | summarize(scored, total, args.threshold)))
 
 

@@ -9,11 +9,22 @@ import tempfile
 import urllib.request
 from pathlib import Path
 
-DETECTOR_URL = (
-    "https://github.com/kdemirwarehouse/license-plate-detection"
-    "/releases/download/models-v1/plate-yolo11m.onnx"
-)
-DETECTOR_SHA256 = "4923ed77666a4ed31118167da56d5a40adc4cc97a530c29aaf92abe1c538ee15"
+DEFAULT_DETECTOR = "yolo-v9-t-640"
+# Name: (URL, SHA-256)
+DETECTORS = {
+    # Small general plate detector from open-image-models (MIT).
+    "yolo-v9-t-640": (
+        "https://github.com/ankandrew/open-image-models"
+        "/releases/download/assets/yolo-v9-t-640-license-plates-end2end.onnx",
+        "c3c1026ca7d0585dd88084d68182dd897113712fa734ae1557ca70174440c076",
+    ),
+    # This project's own model, ten times larger and trained mostly on American plates.
+    "yolo11m": (
+        "https://github.com/kdemirwarehouse/license-plate-detection"
+        "/releases/download/models-v1/plate-yolo11m.onnx",
+        "4923ed77666a4ed31118167da56d5a40adc4cc97a530c29aaf92abe1c538ee15",
+    ),
+}
 
 
 class ModelError(RuntimeError):
@@ -42,20 +53,23 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def detector_path() -> Path:
-    """Return the ONNX detector, downloading it on first use.
+def detector_path(model: str | Path | None = None) -> Path:
+    """Resolve a name from ``DETECTORS`` or a file (.onnx or .pt), downloading named models once.
 
-    ``PLATELENS_DETECTOR`` points to your own model instead (.onnx or .pt).
+    Without an argument, ``PLATELENS_DETECTOR`` decides, then the default.
     """
-    override = os.environ.get("PLATELENS_DETECTOR")
-    if override:
-        path = Path(override)
+    model = model or os.environ.get("PLATELENS_DETECTOR") or DEFAULT_DETECTOR
+    known = DETECTORS.get(str(model))
+    if known is None:
+        path = Path(model)
         if not path.is_file():
-            raise ModelError(f"PLATELENS_DETECTOR does not exist: {path}")
+            raise ModelError(
+                f"detector is neither a file nor one of {', '.join(DETECTORS)}: {model}"
+            )
         return path
-    target = cache_dir() / "plate-yolo11m.onnx"
+    target = cache_dir() / f"plate-{model}.onnx"
     if not target.is_file():
-        download(DETECTOR_URL, target, DETECTOR_SHA256)
+        download(known[0], target, known[1])
     return target
 
 

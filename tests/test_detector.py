@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from platelens.detector import OnnxDetector, decode_yolo, letterbox, merge
+from platelens.detector import OnnxDetector, decode_end2end, decode_yolo, letterbox, merge
 from platelens.types import BBox, Detection
 
 
@@ -36,6 +36,20 @@ def test_decode_drops_weak_boxes_and_clips_to_the_image():
     assert decode(output([100, 55, 40, 10, 0.1, 0.2])) == []
     (found,) = decode(output([0, 55, 40, 10, 0.9, 0.0]))
     assert found.bbox.x1 == 0
+
+
+def test_decode_end2end_maps_filters_and_sorts():
+    rows = np.array(
+        [
+            [0, 80, 50, 120, 60, 0, 0.6],
+            [0, -5, 50, 20, 60, 0, 0.9],
+            [0, 80, 50, 120, 60, 0, 0.1],
+            [0, 700, 50, 720, 60, 0, 0.9],
+        ],
+        dtype=np.float32,
+    )
+    found = decode_end2end(rows, 0.5, 0, 5, 960, 300, 0.25)
+    assert [d.bbox for d in found] == [BBox(0, 90, 40, 110), BBox(160, 90, 240, 110)]
 
 
 def test_fallback_runs_only_when_nothing_is_found(image):

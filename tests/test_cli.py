@@ -74,4 +74,4 @@ def test_thread_count(monkeypatch):
 def test_missing_model_override(monkeypatch, capsys, tmp_path):
     monkeypatch.setenv("PLATELENS_DETECTOR", str(tmp_path / "none.onnx"))
     assert cli.main(["read", "car.png"]) == 1
-    assert "PLATELENS_DETECTOR" in capsys.readouterr().err
+    assert "none.onnx" in capsys.readouterr().err

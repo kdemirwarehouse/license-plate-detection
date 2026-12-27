@@ -13,7 +13,8 @@ from .models import detector_path, thread_count
 from .types import BBox, Detection
 
 CONFIDENCE = 0.25
-# The training size. Fast, and with the 640 px retry it finds the most plates.
+# For models that accept any size. This is the training size of yolo11m: fast, and with the
+# 640 px retry it finds the most plates.
 IMAGE_SIZE = 480
 # Second try for images where the first pass finds nothing, usually because the plate is tiny.
 FALLBACK_SIZE = 640
@@ -83,6 +84,29 @@ def decode_yolo(
     return sorted(detections, key=lambda d: d.confidence, reverse=True)
 
 
+def decode_end2end(
+    output: np.ndarray,
+    scale: float,
+    left: int,
+    top: int,
+    width: int,
+    height: int,
+    min_confidence: float,
+) -> list[Detection]:
+    """Read ``(batch, x1, y1, x2, y2, class, score)`` rows from a model that has NMS built in."""
+    detections = []
+    for _, x1, y1, x2, y2, _, score in output.tolist():
+        box = BBox(
+            max(0, round((x1 - left) / scale)),
+            max(0, round((y1 - top) / scale)),
+            min(width, round((x2 - left) / scale)),
+            min(height, round((y2 - top) / scale)),
+        )
+        if score >= min_confidence and box.x2 > box.x1 and box.y2 > box.y1:
+            detections.append(Detection(box, score))
+    return sorted(detections, key=lambda d: d.confidence, reverse=True)
+
+
 def merge(detections: list[Detection], min_iou: float = 0.3) -> list[Detection]:
     """Join overlapping boxes into one box that encloses them all."""
     merged: list[Detection] = []
@@ -99,7 +123,11 @@ def merge(detections: list[Detection], min_iou: float = 0.3) -> list[Detection]:
 
 
 class OnnxDetector:
-    """YOLO detector on ONNX Runtime. Does not need PyTorch."""
+    """YOLO detector on ONNX Runtime. Does not need PyTorch.
+
+    ``image_size`` and ``fallback_size`` apply to models that accept any size. A model exported
+    with a fixed size always runs once, at that size.
+    """
 
     def __init__(
         self,
@@ -116,15 +144,20 @@ class OnnxDetector:
         options = ort.SessionOptions()
         options.intra_op_num_threads = thread_count(threads)
         self._session = ort.InferenceSession(
-            str(model or detector_path()), options, providers=ort.get_available_providers()
+            str(detector_path(model)), options, providers=ort.get_available_providers()
         )
-        self._input = self._session.get_inputs()[0].name
+        source = self._session.get_inputs()[0]
+        self._input = source.name
+        fixed = source.shape[2]
+        if isinstance(fixed, int):
+            image_size, fallback_size = fixed, None
+        self._stride = fixed if isinstance(fixed, int) else 32
         self.confidence, self.iou = confidence, iou
         self.image_size, self.fallback_size = image_size, fallback_size
         self.always_both = False
 
     def thorough(self, confidence: float) -> OnnxDetector:
-        """Same loaded model, searching at both sizes and with another threshold.
+        """Same loaded model with another threshold, searching at both sizes if it has two.
 
         Finds more plates and more false ones, which is the right trade for anonymising.
         """
@@ -143,9 +176,12 @@ class OnnxDetector:
 
     def _detect(self, image: np.ndarray, size: int) -> list[Detection]:
         height, width = image.shape[:2]
-        padded, scale, left, top = letterbox(image, size)
+        padded, scale, left, top = letterbox(image, size, self._stride)
         tensor = padded[..., ::-1].transpose(2, 0, 1)[None].astype(np.float32) / 255.0
-        output = self._session.run(None, {self._input: tensor})[0][0]
+        output = self._session.run(None, {self._input: tensor})[0]
+        if output.ndim == 2:
+            return decode_end2end(output, scale, left, top, width, height, self.confidence)
+        output = output[0]
         return decode_yolo(output, scale, left, top, width, height, self.confidence, self.iou)
 
 
@@ -183,8 +219,8 @@ class UltralyticsDetector:
 def load_detector(
     model: str | Path | None = None, *, confidence: float = CONFIDENCE, threads: int = 0
 ) -> Detector:
-    """Pick the backend from the file extension."""
-    path = Path(model) if model else detector_path()
+    """Load a named model or a file. The file extension decides the backend."""
+    path = detector_path(model)
     if path.suffix == ".pt":
         return UltralyticsDetector(path, confidence=confidence)
     return OnnxDetector(path, confidence=confidence, threads=threads)

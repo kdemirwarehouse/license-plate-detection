@@ -32,7 +32,9 @@ def build_parser() -> argparse.ArgumentParser:
     blur.add_argument("-o", "--output", type=Path, required=True, help="folder for the copies")
 
     for command in (read, blur):
-        command.add_argument("--model", type=Path, help="your own detector (.onnx or .pt)")
+        command.add_argument(
+            "--model", help="yolo-v9-t-640 (default), yolo11m or your own .onnx/.pt file"
+        )
         command.add_argument(
             "--confidence", type=float, help="default: 0.25 to read, 0.05 to anonymize"
         )

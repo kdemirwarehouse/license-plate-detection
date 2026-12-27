@@ -14,7 +14,8 @@ from .types import Detection, Plate
 
 # Tight YOLO boxes clip the first and last character, so read slightly more than the box.
 CROP_MARGIN = (0.03, 0.08)
-MIN_OCR_CONFIDENCE = 0.35
+# Below this, the weakest character is more likely wrong than right, so no text is reported.
+MIN_OCR_CONFIDENCE = 0.5
 
 
 class PlateReader:

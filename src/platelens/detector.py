@@ -9,11 +9,11 @@ from typing import Protocol
 import cv2
 import numpy as np
 
-from .models import detector_path
+from .models import detector_path, thread_count
 from .types import BBox, Detection
 
 CONFIDENCE = 0.25
-# The model was trained at 480. Running it at 640 costs both precision and recall.
+# The training size. Fast, and with the 640 px retry it finds the most plates.
 IMAGE_SIZE = 480
 # Second try for images where the first pass finds nothing, usually because the plate is tiny.
 FALLBACK_SIZE = 640
@@ -114,7 +114,7 @@ class OnnxDetector:
         import onnxruntime as ort
 
         options = ort.SessionOptions()
-        options.intra_op_num_threads = threads
+        options.intra_op_num_threads = thread_count(threads)
         self._session = ort.InferenceSession(
             str(model or detector_path()), options, providers=ort.get_available_providers()
         )

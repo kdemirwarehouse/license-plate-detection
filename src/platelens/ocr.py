@@ -7,6 +7,7 @@ from typing import Any, Protocol
 import numpy as np
 
 from .formats import COUNTRY_CODES, normalize
+from .models import thread_count
 from .types import OcrResult
 
 EMPTY = OcrResult("", 0.0)
@@ -37,7 +38,7 @@ class FastPlateOcr:
         from fast_plate_ocr import LicensePlateRecognizer
 
         options = ort.SessionOptions()
-        options.intra_op_num_threads = threads
+        options.intra_op_num_threads = thread_count(threads)
         self._model = LicensePlateRecognizer(model, sess_options=options)  # type: ignore[arg-type]
         self._rgb = self._model.config.image_color_mode == "rgb"
 

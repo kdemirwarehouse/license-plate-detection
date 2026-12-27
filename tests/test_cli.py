@@ -63,6 +63,14 @@ def test_download_rejects_a_wrong_checksum(tmp_path):
     assert target.read_bytes() == b"tampered"
 
 
+def test_thread_count(monkeypatch):
+    monkeypatch.setattr("os.cpu_count", lambda: 16)
+    assert models.thread_count() == 4
+    assert models.thread_count(8) == 8
+    monkeypatch.setattr("os.cpu_count", lambda: 2)
+    assert models.thread_count() == 2
+
+
 def test_missing_model_override(monkeypatch, capsys, tmp_path):
     monkeypatch.setenv("PLATELENS_DETECTOR", str(tmp_path / "none.onnx"))
     assert cli.main(["read", "car.png"]) == 1

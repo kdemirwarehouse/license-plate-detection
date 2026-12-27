@@ -20,6 +20,15 @@ class ModelError(RuntimeError):
     """A model file is missing or does not match its published checksum."""
 
 
+def thread_count(threads: int = 0) -> int:
+    """Resolve 0 to a sensible default.
+
+    ONNX Runtime would use every core. On CPUs that mix fast and slow cores, the fast ones then
+    wait for the slow ones: four threads were three times faster on an i7-13620H.
+    """
+    return threads if threads > 0 else min(4, os.cpu_count() or 1)
+
+
 def cache_dir() -> Path:
     override = os.environ.get("PLATELENS_CACHE")
     return Path(override) if override else Path.home() / ".cache" / "platelens"

@@ -12,8 +12,8 @@
 
 </div>
 
-PlateLens, çoğunlukla ABD plakalarıyla eğitilmiş bir YOLO11m dedektörünü 65'ten fazla ülkeyi kapsayan küçük
-bir OCR modeliyle birleştirir. Okuduğu metni ülkenin plaka biçimine göre denetler. İsterseniz
+PlateLens, küçük bir YOLOv9 plaka dedektörünü (8 MB) 65'ten fazla ülkeyi kapsayan küçük bir OCR
+modeliyle (3 MB) birleştirir. Okuduğu metni ülkenin plaka biçimine göre denetler. İsterseniz
 plakaları okumak yerine gizler.
 
 ## Hızlı başlangıç
@@ -23,7 +23,7 @@ pip install "platelens[api] @ git+https://github.com/kdemirwarehouse/license-pla
 platelens read araba.jpg
 ```
 
-İlk çalıştırmada modeller iner (84 MB) ve dedektörün sağlama toplamı doğrulanır. PyTorch gerekmez.
+İlk çalıştırmada modeller iner (11 MB) ve dedektörün sağlama toplamı doğrulanır. PyTorch gerekmez.
 
 | İş | Komut |
 | --- | --- |
@@ -47,10 +47,11 @@ for plate in PlateReader().read("araba.jpg"):
 
 | Çıktı | Kesinlik | Duyarlılık |
 | --- | --- | --- |
-| Bütün kutular | %84,9 | %81,8 |
-| Metni okunabilen kutular (`platelens read` bunları gösterir) | %99,5 | %79,9 |
+| Bütün kutular | %97,1 | %95,9 |
+| Metni okunabilen kutular (`platelens read` bunları gösterir) | %99,4 | %86,9 |
 
-Yani gösterdiği şey neredeyse her zaman bir plakadır, ama yaklaşık her beş plakadan birini kaçırır.
+Yani gösterdiği şey neredeyse her zaman bir plakadır, ama yaklaşık her sekiz plakadan biri okunmadan kalır.
+Dedektörü eğitenler kullandıkları fotoğrafları açıklamıyor, bu yüzden bir kısmı bu sette de olabilir.
 Bu sayılar plakayı bulmayla ilgilidir, metnin doğru okunup okunmadığını göstermez.
 
 **Plaka okuma**, plakası okunabilen 16 örnek fotoğrafta:
@@ -58,15 +59,18 @@ Bu sayılar plakayı bulmayla ilgilidir, metnin doğru okunup okunmadığını g
 | Sürüm | Tam doğru okunan |
 | --- | --- |
 | İlk sürüm (EasyOCR) | 16'da 4 |
-| PlateLens 1.0 | 16'da 16 |
+| PlateLens | 16'da 16 |
+
+Wikimedia Commons'tan rastgele seçilen 36 araç fotoğrafında, okunabilen 19 plakanın 15'i tam doğru
+okundu. 1.0 sürümündeki dedektörle bu sayı 11'di.
 
 On altı fotoğraf değişikliğin işe yaradığını gösterir, sizin kameranızdaki başarıyı göstermez. Bu
 fotoğraflar geliştirme sırasında da kullanıldı. Güvenmeden önce kendi görüntülerinizle ölçün.
 
-En çok hareket bulanıklığı zorlar: 9 piksellik bulanıklıkta 16 plakadan yalnızca 6'sı tam okunur.
+En çok hareket bulanıklığı zorlar: 9 piksellik bulanıklıkta 16 plakadan yalnızca 8'i tam okunur.
 Öbür koşullar [model kartındadır](docs/MODEL_CARD.md#robustness).
 
-Bir fotoğraf, ekran kartı olmadan Intel i7-13620H işlemcide 0,1 ile 0,4 saniye sürer.
+Bir fotoğraf, ekran kartı olmadan Intel i7-13620H işlemcide yaklaşık 0,05 saniye sürer.
 
 ## Türk plakaları
 
@@ -76,11 +80,11 @@ karakterler yalnızca tek bir geçerli okuma varsa düzeltilir. İlk okuma `raw_
 ## Gizlilik ve KVKK
 
 Plaka bir kişiyi belirleyebildiği için kişisel veridir. API hiçbir görüntüyü saklamaz, gizleme
-işlemi de geri alınamaz. Gizleme bazı plakaları kaçırır (aynı testte 902'de 73), bu yüzden
+işlemi de geri alınamaz. Gizleme bazı plakaları kaçırır (aynı testte 902'de 17), bu yüzden
 yayımlamadan önce sonucu kontrol edin. Kamuya açık alan görüntülerini işlemeden önce
 [gizlilik rehberini](docs/PRIVACY.md) okuyun.
 
 ## Lisans
 
-[AGPL-3.0](LICENSE). Ultralytics ile eğitilen dedektör bu lisansı gerektirir. Kaynakların tam
+[AGPL-3.0](LICENSE). Repodaki Ultralytics ile eğitilmiş YOLO11m ağırlıkları bu lisansı gerektirir. Kaynakların tam
 listesi ve teknik ayrıntılar [İngilizce README](README.md) dosyasındadır.

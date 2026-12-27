@@ -17,8 +17,8 @@
 
 </div>
 
-PlateLens pairs a YOLO11m detector, trained mostly on American plates, with a compact OCR model that
-covers more than 65 countries. It checks each reading against the country's plate format, and it
+PlateLens pairs a small YOLOv9 plate detector (8 MB) with a compact OCR model (3 MB) that covers more
+than 65 countries. It checks each reading against the country's plate format, and it
 can hide plates instead of reading them.
 
 ## Quick start
@@ -32,7 +32,7 @@ platelens read car.jpg
 34 KLC 617   TR   100%  car.jpg
 ```
 
-The first run downloads the models (84 MB) and verifies the detector's checksum. PyTorch is not
+The first run downloads the models (11 MB) and verifies the detector's checksum. PyTorch is not
 needed.
 
 | Task | Command |
@@ -52,6 +52,9 @@ reader = PlateReader()
 for plate in reader.read("car.jpg"):
     print(plate.display, plate.country, plate.ocr_confidence, plate.bbox)
 ```
+
+This project's own YOLO11m model is still available with `--model yolo11m`. It is ten times larger
+and [finds fewer plates](docs/MODEL_CARD.md#results-on-independent-photos).
 
 The detector and the OCR engine are both replaceable. Pass any object with a `detect(image)` or
 `read(plate)` method:
@@ -84,10 +87,11 @@ with 902 plates (IoU 0.5):
 
 | Output | Precision | Recall |
 | --- | --- | --- |
-| Every box | 84.9% | 81.8% |
-| Boxes with readable text, as shown by `platelens read` | 99.5% | 79.9% |
+| Every box | 97.1% | 95.9% |
+| Boxes with readable text, as shown by `platelens read` | 99.4% | 86.9% |
 
-In other words, what it reports is almost always a plate, and it misses about one plate in five.
+In other words, what it reports is almost always a plate, and about one plate in eight goes unread.
+The detector's authors do not list their training photos, so some of these may be among them.
 These figures cover finding plates. They do not say whether the text was read correctly.
 
 **Reading**, on the 16 sample photos with a legible plate:
@@ -95,14 +99,16 @@ These figures cover finding plates. They do not say whether the text was read co
 | Version | Plates read exactly |
 | --- | --- |
 | First version (EasyOCR) | 4 of 16 |
-| PlateLens 1.0 | 16 of 16 |
+| PlateLens | 16 of 16 |
+
+On 36 car photos picked at random from Wikimedia Commons, 15 of 19 legible plates were read exactly, up
+from 11 with the detector used in 1.0. Two were read wrongly, and two were left unread or missed.
 
 Sixteen photos show that the change works, not how it will do on your cameras. They were also used
 during development. Measure on your own footage before relying on it. CI reads all of them with the
 real models on every change.
 
-One photo takes 0.1 to 0.4 seconds on an Intel i7-13620H laptop without a GPU, depending on its power
-state. The
+One photo takes about 0.05 seconds on an Intel i7-13620H laptop without a GPU. The
 [model card](docs/MODEL_CARD.md) explains how to reproduce these results, and why
 the training dataset's own test split is not used.
 
@@ -110,10 +116,8 @@ the training dataset's own test split is not used.
 
 ```mermaid
 flowchart LR
-    A[Photo or frame] --> B[YOLO11m at 480 px]
-    B -->|nothing found| C[Retry at 640 px]
+    A[Photo or frame] --> B[YOLOv9-t at 640 px]
     B --> D[Crop]
-    C --> D
     D --> E[Plate OCR]
     E --> F[Country format check]
     F --> G[Text, JSON or overlay]
@@ -132,14 +136,16 @@ flowchart LR
 - German plates are shown as `MSWL 525`, not `MS WL 525`. The OCR drops the gap between the district
   and the letters, and guessing it would often be wrong.
 - Plates narrower than about 50 pixels may be missed or misread.
-- Motion blur hurts most: with a 9-pixel blur, only 6 of the 16 samples are read exactly. See the
+- Motion blur hurts most: with a 9-pixel blur, only 8 of the 16 samples are read exactly. See the
   [robustness table](docs/MODEL_CARD.md#robustness).
+- On Chinese plates `1` is often read as `I`, and the province character is left out.
+- Plates seen from a steep angle may be found but not read.
 - Country is a prediction, so an unusual custom plate can be given the wrong one.
 
 ## Privacy
 
 A plate can identify a person, so it is personal data under KVKK and GDPR. The API keeps nothing,
-and anonymising cannot be undone. It does miss plates: 73 of 902 in the same
+and anonymising cannot be undone. It does miss plates: 17 of 902 in the same
 test, so check the output before publishing it. See the [privacy guide](docs/PRIVACY.md) before processing
 footage of public places.
 
@@ -150,11 +156,12 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Report vulnerabilities as described in
 
 ## Credits and license
 
-Released under [AGPL-3.0](LICENSE), which the Ultralytics-trained detector requires. If you offer a
+Released under [AGPL-3.0](LICENSE), which the included Ultralytics-trained YOLO11m weights require. If you offer a
 modified version over a network, you must publish its source.
 
-- Detector: [Ultralytics YOLO11](https://github.com/ultralytics/ultralytics) (AGPL-3.0)
+- Default detector: [open-image-models](https://github.com/ankandrew/open-image-models) (MIT)
+- Optional detector: [Ultralytics YOLO11](https://github.com/ultralytics/ultralytics) (AGPL-3.0)
 - OCR: [fast-plate-ocr](https://github.com/ankandrew/fast-plate-ocr) (MIT). The interchangeable
   detector and OCR design follows [fast-alpr](https://github.com/ankandrew/fast-alpr).
-- Training data: [license-plate-w8chc](https://universe.roboflow.com/ev-dshfb/license-plate-w8chc/dataset/1) (CC BY 4.0)
+- YOLO11m training data: [license-plate-w8chc](https://universe.roboflow.com/ev-dshfb/license-plate-w8chc/dataset/1) (CC BY 4.0)
 - Font: [Barlow Condensed](https://github.com/jpt/barlow) (OFL 1.1)

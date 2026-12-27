@@ -6,8 +6,8 @@ This project follows [Semantic Versioning](https://semver.org).
 
 ### Fixed
 
-- Anonymising searches at two sizes with a lower threshold, and misses far fewer plates
-- Detection is up to three times faster on CPUs that mix fast and slow cores
+- Anonymising searches at two sizes with a lower threshold: it misses 73 of 902 test plates, down from 105
+- Reading is about 2.6 times faster on CPUs that mix fast and slow cores
 - Accuracy figures now come from an independent dataset. The earlier ones used a test split that
   shares photos with the training set.
 - The documentation said the detector was trained on Turkish plates. The data is mostly American.

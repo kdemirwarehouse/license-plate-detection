@@ -34,7 +34,7 @@ def build_parser() -> argparse.ArgumentParser:
     for command in (read, blur):
         command.add_argument("--model", type=Path, help="your own detector (.onnx or .pt)")
         command.add_argument(
-            "--confidence", type=float, help="default: 0.25 to read, 0.1 to anonymize"
+            "--confidence", type=float, help="default: 0.25 to read, 0.05 to anonymize"
         )
         command.add_argument("--every", type=int, default=1, help="analyse each N-th video frame")
         command.add_argument("--threads", type=int, default=0, help="CPU threads (0 = automatic)")

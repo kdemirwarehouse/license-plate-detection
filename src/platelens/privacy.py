@@ -19,7 +19,7 @@ from .types import BBox
 _BLOCKS = (6, 2)
 MIN_KEY_BYTES = 16
 # A missed plate is a leak and a blurred bumper is not, so look harder than when reading.
-PRIVACY_CONFIDENCE = 0.1
+PRIVACY_CONFIDENCE = 0.05
 
 
 def anonymize(image: np.ndarray, boxes: Iterable[BBox], margin: float = 0.12) -> np.ndarray:

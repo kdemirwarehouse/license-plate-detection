@@ -63,6 +63,7 @@ Bu sayılar plakayı bulmayla ilgilidir, metnin doğru okunup okunmadığını g
 
 Wikimedia Commons'tan rastgele seçilen 36 araç fotoğrafında, okunabilen 19 plakanın 15'i tam doğru
 okundu. 1.0 sürümündeki dedektörle bu sayı 11'di.
+Türkiye'den 12 sokak fotoğrafında ise 11 plakanın 8'i tam doğru okundu, eski dedektörle 3'ü okunuyordu.
 
 On altı fotoğraf değişikliğin işe yaradığını gösterir, sizin kameranızdaki başarıyı göstermez. Bu
 fotoğraflar geliştirme sırasında da kullanıldı. Güvenmeden önce kendi görüntülerinizle ölçün.

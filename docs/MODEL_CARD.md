@@ -59,6 +59,12 @@ It contains altered copies (rotated, noisy, combined) of the same photos as the 
 its 130 images share a source photo with a training image, so it mostly measures memory. `yolo11m`
 scores 92.8% precision and 90.5% recall there, well above the independent result.
 
+### Street photos from Turkey
+
+After those changes, 12 more photos were drawn at random from Commons categories of cars in Turkey. Of
+11 plates written down by eye first, the default read 8 exactly, misread one, left one unread and
+missed one. `yolo11m` read 3. The three failures were plates about 45 to 65 pixels wide.
+
 ## Robustness
 
 The 16 legible sample photos, resized to 960 px and then made worse artificially:

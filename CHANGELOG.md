@@ -16,6 +16,10 @@ This project follows [Semantic Versioning](https://semver.org).
 - `--model yolo11m` selects the previous detector
 - ONNX detectors with a fixed input size and built-in NMS are supported
 
+### Fixed
+
+- Turkish plates with two letters and two digits, such as `44 FT 79`, are no longer marked invalid
+
 ## 1.0.1 - 2026-12-27
 
 ### Fixed
